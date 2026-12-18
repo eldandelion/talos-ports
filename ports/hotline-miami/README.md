@@ -67,4 +67,20 @@ docker run --rm -v "$(pwd)":/work -w /work/ports/hotline-miami talos-armhf-buste
 
 ## 5. Deploy & Launch on RG351P (ArkOS)
 
-Copy `build-armhf/bin/hotline-miami-loader`, `ports/hotline-miami/runtime/`, and `ports/hotline-miami/scripts/HotlineMiami.sh` onto the handheld and run `./HotlineMiami.sh` (or `ports/hotline-miami/scripts/launch_rg351p.sh` from a repo checkout). See [docs/PORTING_PLAN.md](docs/PORTING_PLAN.md) for architectural details.
+After step 1 (prepared `runtime/`) and step 2 (built loader), install over SSH or to a mounted
+SD card with the shared installer:
+
+```sh
+scripts/install-console.sh --port hotline-miami --host console
+# or: scripts/install-console.sh --port hotline-miami --dest /Volumes/SD/roms/ports
+# add --skip-game-files if runtime/ is already on the device
+```
+
+This uploads `hotline-miami-loader`, `runtime/` (lib, assets, OBB) and `HotlineMiami.sh` into
+`/roms/ports/hotline-miami/` plus `/roms/ports/HotlineMiami.sh`. From a repo checkout you can
+also run `ports/hotline-miami/scripts/launch_rg351p.sh` directly on the device. See
+[docs/PORTING_PLAN.md](docs/PORTING_PLAN.md) for architectural details.
+
+A prebuilt loader is attached to each
+[release](https://github.com/eldandelion/talos-ports/releases) tarball, so no compiler is
+needed — only the `prepare_runtime.sh` step with your own APK.

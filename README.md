@@ -19,6 +19,35 @@ and tests. Shared build tooling lives in `cmake/` and `scripts/`.
 Target devices: Anbernic RG351P class handhelds (ArkOS + PortMaster, armhf KMSDRM + Mali-G31
 GBM); ports also run on the desktop `armhf` Docker image for headless checks.
 
+## Play a port (no compiler needed)
+
+Download the port's tarball from [Releases](https://github.com/eldandelion/talos-ports/releases),
+extract it, supply your own game files, and install. The console never compiles anything — the
+tarball already contains the armhf loader, the PortMaster launcher and the config.
+
+```sh
+tar -xzf hill-climb-racing-armhf-v0.1.0.tar.gz
+cd hill-climb-racing-armhf-v0.1.0
+
+# over SSH to the handheld
+HCR_APK=/path/to/HCR.apk ./scripts/install-console.sh --port hill-climb-racing --host console
+
+# or into a mounted SD card (the directory that corresponds to /roms/ports)
+HCR_APK=/path/to/HCR.apk ./scripts/install-console.sh --port hill-climb-racing \
+    --dest /Volumes/SD/roms/ports
+```
+
+Then on the device: EmulationStation → Ports → the game. Add `--dry-run` to preview,
+`--proxy "<ssh ProxyCommand>"` for a jump host, and `--skip-game-files` when the game data is
+already on the device.
+
+Ports that boot from extracted libraries/assets/OBB (Hotline Miami, Shadowgun) need one extra
+local step with your own APK, using the `prepare_runtime.sh` included in the tarball; the
+installer tells you exactly what is missing. See each port's README.
+
+The loaders need only `libSDL2-2.0.so.0` plus standard glibc libs, all present on ArkOS /
+PortMaster devices (EGL/GLES are opened at runtime from the device's Mesa/Mali).
+
 ## Build and test (armhf Docker)
 
 Requires a Talos core checkout (default: sibling `../android-to-arm-linux`) and the
@@ -68,11 +97,22 @@ CMakeLists.txt                  aggregate project: core once + add_subdirectory(
 cmake/TalosWrapper.cmake        shared helper: core resolution, ccache, loader/test targets, bin/ output
 scripts/build-armhf.sh          host side: mounts, volumes, port selection, docker run
 scripts/docker-build.sh         container side: configure, build, ctest guard, artifact copy-back
+scripts/install-console.sh      shared installer: SSH or local dir, driven by ports/<port>/port.conf
+scripts/package-release.sh      builds per-port release tarballs + SHA256SUMS into dist/
 scripts/check-no-payloads.sh    CI guard: rejects tracked game payloads / oversized files
 templates/wrapper/              skeleton for a new port (CMakeLists, main.cpp, game.ini, test)
-ports/<game>/                   per-game wrapper: src/, config/, deploy|scripts/, tests/, README.md
+ports/<game>/                   per-game wrapper: src/, config/, deploy|scripts/, tests/, port.conf, README.md
 .github/workflows/ci.yml        payload guard + cached image + ccache + aggregate build/test
+.github/workflows/release.yml   on v* tag (or manual): build, test, package, publish GitHub release
 ```
+
+## Releases
+
+Tagging `v*` (or running the `release` workflow manually with a version) builds and tests every
+port, then attaches `<port>-armhf-<version>.tar.gz` plus `SHA256SUMS` to a GitHub release. Each
+tarball is a minimal slice of this repo — the shared installer, `port.conf`, the prebuilt armhf
+loader, launcher, config and any `prepare_runtime.sh` — so a player needs no compiler, Docker
+or Talos checkout. Game assets are never packaged.
 
 ## Adding a port
 

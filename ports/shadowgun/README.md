@@ -28,9 +28,20 @@ This produces `build-armhf/bin/shadowgun-loader` and runs `shadowgun_integration
 
 ## Running on RG351P / ArkOS
 
-1. Run `ports/shadowgun/scripts/prepare_runtime.sh` to extract `lib/armeabi-v7a/*.so` and `main.170000014.com.madfingergames.shadowgun.obb`.
-2. Deploy `build-armhf/bin/shadowgun-loader`, `ports/shadowgun/scripts/Shadowgun.sh`, the APK, the OBB file, and the extracted `.so` folder to `/roms/ports/shadowgun/`.
-3. Launch via PortMaster (`scripts/Shadowgun.sh`) or `ports/shadowgun/scripts/launch_rg351p.sh` from a repo checkout.
+1. Place `SHADOWGUN-v1+7+0+Mali.apk` and the OBB zip in `ports/shadowgun/`, then run `ports/shadowgun/scripts/prepare_runtime.sh` to extract `lib/armeabi-v7a/*.so` and `main.170000014.com.madfingergames.shadowgun.obb`.
+2. Install to the handheld with the shared installer (uploads the loader, launcher, APK, OBB and extracted libs):
+
+   ```sh
+   scripts/install-console.sh --port shadowgun --host console
+   # or: scripts/install-console.sh --port shadowgun --dest /Volumes/SD/roms/ports
+   # add --skip-game-files if the game data is already on the device
+   ```
+
+3. Launch via PortMaster (`Shadowgun.sh` in the device's Ports menu) or `ports/shadowgun/scripts/launch_rg351p.sh` from a repo checkout.
+
+A prebuilt loader is attached to each
+[release](https://github.com/eldandelion/talos-ports/releases) tarball, so no compiler is
+needed — only the prepare step with your own APK/OBB.
 
 ## Integration Test
 

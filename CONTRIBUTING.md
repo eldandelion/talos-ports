@@ -69,6 +69,11 @@ ports/<game>/
    PortMaster `control.txt`, `SDL_VIDEODRIVER=kmsdrm`, `--m5 --fullscreen --frames 0`, log to
    `log.txt`) as in `ports/hill-climb-racing/deploy/`.
 7. **Update the catalog**: add a row to the Ports table in `README.md`.
+8. **Declare the deploy payload** in `ports/<game>/port.conf` (`PORT_TITLE`, `REMOTE_DIR_NAME`,
+   `LOADER_BIN`, `LAUNCHER_SRC`, `LAUNCHER_NAME`, optional `CONFIG_SRC`, `UPLOAD_MAP`,
+   `PREPARE_HINT`) so `scripts/install-console.sh --port <game>` works, and check it with
+   `--dry-run`. Release tarballs are produced by `scripts/package-release.sh` from the same
+   manifest — never package game assets.
 
 ## PR checklist
 

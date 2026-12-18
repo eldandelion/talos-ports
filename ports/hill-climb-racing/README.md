@@ -105,17 +105,25 @@ Bindings live in `config/game.ini` under `[input]` and `[input.cursor]`; edit an
 the INI to tune them without rebuilding. With `log_coords = true` the cursor prints
 `[M5-CURSOR] x=... y=...` (normalized framebuffer coordinates) to the log.
 
-Deploy from the repository root:
+Deploy from the repository root (or from an extracted release tarball, which contains the
+same installer and a prebuilt loader):
 
 ```sh
-CONSOLE_HOST=console \
-CONSOLE_PROXY="ssh -o BatchMode=yes router nc 192.0.2.10 22" \
-ports/hill-climb-racing/scripts/install-console.sh
+HCR_APK=/path/to/HCR.apk scripts/install-console.sh --port hill-climb-racing --host console
+
+# through a jump host, or preview without transferring
+scripts/install-console.sh --port hill-climb-racing --host console \
+    --proxy "ssh -o BatchMode=yes router nc 192.0.2.10 22"
+scripts/install-console.sh --port hill-climb-racing --dry-run
+
+# or into a mounted SD card instead of SSH
+HCR_APK=/path/to/HCR.apk scripts/install-console.sh --port hill-climb-racing \
+    --dest /Volumes/SD/roms/ports
 ```
 
-`CONSOLE_PROXY` is optional (only needed when the Mac cannot reach the console directly on
-the LAN). The installer copies `hcr-loader`, `game.ini`, the launcher and `HCR.apk` (from
-`$TALOS_DIR/Testing/hcr/HCR.apk` or `HCR_APK=`) into:
+`--proxy` is optional (only needed when the host cannot reach the console directly on the
+LAN). The installer copies `hcr-loader`, `game.ini`, the launcher and `HCR.apk` (from
+`HCR_APK=`, the port directory, or `$TALOS_DIR/Testing/hcr/HCR.apk`) into:
 
 ```
 /roms/ports/Hill Climb Racing.sh        launcher (chmod +x)
