@@ -1,0 +1,16 @@
+# Build outputs
+build*/
+savedata/
+*.o
+*.a
+*.so
+
+# Runtime logs and dumps
+log.txt
+*.log
+*.ppm
+
+# Game payloads (not redistributable; supplied by the user)
+*.apk
+*.obb
+*.zip

@@ -1,0 +1,33 @@
+# Build outputs
+build*/
+savedata/
+runtime/
+Testing/
+inspection_output/
+frames*/
+
+# Compiled objects / local libs
+*.o
+*.a
+*.so
+*.dll
+lib/
+libs.armhf/
+
+# Game payloads (not redistributable; supplied by the user)
+*.apk
+*.obb
+*.zip
+*.wad
+
+# Logs and dumps
+log.txt
+*.log
+*.ppm
+*.png
+
+# Tooling noise
+__pycache__/
+*.pyc
+.DS_Store
+.ccache/

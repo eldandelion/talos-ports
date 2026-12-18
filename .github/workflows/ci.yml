@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  armhf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reject game payloads
+        run: scripts/check-no-payloads.sh
+
+      - name: Set up QEMU (armhf containers)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Clone Talos core
+        env:
+          TALOS_REF: ${{ vars.TALOS_REF || 'main' }}
+        run: git clone --depth 1 --branch "${TALOS_REF}" https://github.com/eldandelion/talos.git ../talos
+
+      - name: Build armhf Docker image (cached layers)
+        uses: docker/build-push-action@v6
+        with:
+          context: ../talos
+          platforms: linux/arm/v7
+          load: true
+          tags: talos-armhf-buster:latest
+          cache-from: type=gha,scope=talos-armhf
+          cache-to: type=gha,scope=talos-armhf,mode=max
+
+      - name: Restore compiler cache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-armhf-${{ github.run_id }}
+          restore-keys: |
+            ccache-armhf-
+
+      - name: Build and test all ports (one aggregate configure)
+        run: |
+          mkdir -p .ccache
+          TALOS_DIR="$PWD/../talos" CCACHE_HOST_DIR="$PWD/.ccache" \
+            scripts/build-armhf.sh --test
+
+      - name: ccache stats
+        if: always()
+        run: |
+          docker run --rm -v "$PWD/.ccache:/ccache" -e CCACHE_DIR=/ccache \
+            talos-armhf-buster ccache -s || true
